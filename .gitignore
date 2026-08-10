@@ -1,0 +1,80 @@
+# ─── Fichiers sensibles ────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets/
+
+# ─── Node / Backend ────────────────────────────────────────────
+node_modules/
+backend/dist/
+backend/build/
+backend/uploads/
+backend/coverage/
+backend/.nyc_output/
+backend/npm-debug.log*
+backend/yarn-debug.log*
+backend/yarn-error.log*
+
+# ─── Flutter / Dart ────────────────────────────────────────────
+edu_connect_app/.dart_tool/
+edu_connect_app/.flutter-plugins
+edu_connect_app/.flutter-plugins-dependencies
+edu_connect_app/.packages
+edu_connect_app/.pub-cache/
+edu_connect_app/.pub/
+edu_connect_app/build/
+edu_connect_app/coverage/
+edu_connect_app/.idea/
+edu_connect_app/*.iml
+edu_connect_app/.vscode/
+edu_connect_app/.metadata
+edu_connect_app/pubspec.lock
+edu_connect_app/android/.gradle/
+edu_connect_app/android/app/debug/
+edu_connect_app/android/app/profile/
+edu_connect_app/android/app/release/
+edu_connect_app/android/local.properties
+edu_connect_app/android/key.properties
+edu_connect_app/ios/Pods/
+edu_connect_app/ios/.symlinks/
+edu_connect_app/ios/Flutter/.last_build_id
+edu_connect_app/ios/Runner.xcworkspace/xcuserdata/
+edu_connect_app/ios/Runner.xcodeproj/project.xcworkspace/xcuserdata/
+edu_connect_app/ios/Runner.xcodeproj/xcuserdata/
+edu_connect_app/ios/Runner/GeneratedPluginRegistrant.*
+edu_connect_app/macos/Pods/
+edu_connect_app/macos/Flutter/GeneratedPluginRegistrant.swift
+edu_connect_app/windows/flutter/GeneratedPluginRegistrant.*
+edu_connect_app/linux/flutter/GeneratedPluginRegistrant.*
+edu_connect_app/web/
+
+# ─── Logs & temporaires ────────────────────────────────────────
+*.log
+.DS_Store
+Thumbs.db
+.tmp/
+tmp/
+*.swp
+*.bak
+
+# ─── IDE ───────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# ─── Base de données locale ────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ─── Documentation générée ─────────────────────────────────────
+docs/screenshots/*.png
+!docs/screenshots/.gitkeep

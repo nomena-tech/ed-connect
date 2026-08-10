@@ -1,0 +1,140 @@
+@startuml class
+
+title Diagramme de classes — domaine EduConnect
+
+skinparam classAttributeIconSize 0
+hide stereotypes
+
+class User {
+  +id : UUID
+  +email : String
+  +password : String
+  +firstName : String
+  +lastName : String
+  +role : Role
+  +avatarUrl : String?
+  +department : String?
+  +bio : String?
+  +createdAt : DateTime
+}
+
+enum Role {
+  student
+  teacher
+  admin
+}
+
+class Question {
+  +id : UUID
+  +title : String
+  +content : String
+  +subject : String
+  +status : QuestionStatus
+  +views : Integer
+  +createdAt : DateTime
+}
+
+enum QuestionStatus {
+  open
+  answered
+  closed
+}
+
+class Answer {
+  +id : UUID
+  +content : String
+  +accepted : Boolean
+  +createdAt : DateTime
+}
+
+class Conversation {
+  +id : UUID
+  +createdAt : DateTime
+  +updatedAt : DateTime
+}
+
+class Message {
+  +id : UUID
+  +content : String
+  +read : Boolean
+  +sentAt : DateTime
+}
+
+class SharedDocument {
+  +id : UUID
+  +title : String
+  +description : String?
+  +category : DocumentCategory
+  +subject : String
+  +fileUrl : String
+  +fileSizeBytes : Integer
+  +fileType : String
+  +uploadedAt : DateTime
+}
+
+enum DocumentCategory {
+  course
+  exercise
+  exam
+  reference
+  other
+}
+
+class Announcement {
+  +id : UUID
+  +title : String
+  +content : String
+  +subject : String
+  +priority : AnnouncementPriority
+  +publishedAt : DateTime
+  +expiresAt : DateTime?
+}
+
+enum AnnouncementPriority {
+  low
+  normal
+  high
+  urgent
+}
+
+class Appointment {
+  +id : UUID
+  +subject : String
+  +topic : String?
+  +startAt : DateTime
+  +endAt : DateTime
+  +status : AppointmentStatus
+  +location : String?
+  +notes : String?
+}
+
+enum AppointmentStatus {
+  pending
+  confirmed
+  declined
+  cancelled
+  completed
+}
+
+' ── Relations ────────────────────────────────────────────────
+User "1" *-- "0..*" Question : author >
+User "1" *-- "0..*" Question : teacher (optional) >
+Question "1" *-- "0..*" Answer
+User "1" *-- "0..*" Answer
+
+User "1" -- "0..*" Conversation : userA >
+User "1" -- "0..*" Conversation : userB >
+Conversation "1" *-- "0..*" Message
+
+User "1" *-- "0..*" SharedDocument : uploads >
+User "1" *-- "0..*" Announcement : authors >
+User "1" *-- "0..*" Appointment : teacher >
+User "1" *-- "0..*" Appointment : student (optional) >
+
+User --> Role
+Question --> QuestionStatus
+SharedDocument --> DocumentCategory
+Announcement --> AnnouncementPriority
+Appointment --> AppointmentStatus
+
+@enduml

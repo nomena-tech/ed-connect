@@ -1,0 +1,198 @@
+// Schéma Prisma — EduConnect
+// Génère le client vers node_modules/.prisma/client.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Utilisateurs ────────────────────────────────────────────────────────
+enum Role {
+  student
+  teacher
+  admin
+}
+
+model User {
+  id          String   @id @default(uuid())
+  email       String   @unique
+  password    String // hashé bcrypt
+  firstName   String
+  lastName    String
+  role        Role     @default(student)
+  avatarUrl   String?
+  department  String?
+  bio         String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  questionsAsked    Question[]    @relation("QuestionAuthor")
+  questionsTargeted Question[]    @relation("QuestionTeacher")
+  answers           Answer[]
+  announcements     Announcement[]
+  documents         SharedDocument[]
+  slotsTaught       Appointment[] @relation("TeacherAppointments")
+  slotsBooked       Appointment[] @relation("StudentAppointments")
+  messagesSent      Message[]
+  conversationsA    Conversation[] @relation("UserA")
+  conversationsB    Conversation[] @relation("UserB")
+
+  @@index([role])
+}
+
+// ── Questions ───────────────────────────────────────────────────────────
+enum QuestionStatus {
+  open
+  answered
+  closed
+}
+
+model Question {
+  id        String         @id @default(uuid())
+  title     String
+  content   String
+  subject   String
+  status    QuestionStatus @default(open)
+  views     Int            @default(0)
+  authorId  String
+  teacherId String?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  author  User     @relation("QuestionAuthor", fields: [authorId], references: [id])
+  teacher User?    @relation("QuestionTeacher", fields: [teacherId], references: [id])
+  answers Answer[]
+
+  @@index([subject])
+  @@index([status])
+}
+
+// ── Réponses ────────────────────────────────────────────────────────────
+model Answer {
+  id         String   @id @default(uuid())
+  questionId String
+  authorId   String
+  content    String
+  accepted   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  author   User     @relation(fields: [authorId], references: [id])
+
+  @@index([questionId])
+}
+
+// ── Messages (1-à-1) ────────────────────────────────────────────────────
+model Conversation {
+  id         String   @id @default(uuid())
+  userAId    String
+  userBId    String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  userA    User      @relation("UserA", fields: [userAId], references: [id])
+  userB    User      @relation("UserB", fields: [userBId], references: [id])
+  messages Message[]
+
+  @@unique([userAId, userBId])
+}
+
+model Message {
+  id             String   @id @default(uuid())
+  conversationId String
+  senderId       String
+  content        String
+  read           Boolean  @default(false)
+  sentAt         DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id])
+
+  @@index([conversationId])
+}
+
+// ── Documents ───────────────────────────────────────────────────────────
+enum DocumentCategory {
+  course
+  exercise
+  exam
+  reference
+  other
+}
+
+model SharedDocument {
+  id            String           @id @default(uuid())
+  title         String
+  description   String?
+  category      DocumentCategory @default(course)
+  subject       String
+  uploaderId    String
+  fileUrl       String
+  fileSizeBytes Int              @default(0)
+  fileType      String           @default("pdf")
+  uploadedAt    DateTime         @default(now())
+
+  uploader User @relation(fields: [uploaderId], references: [id])
+
+  @@index([subject])
+  @@index([category])
+}
+
+// ── Annonces ────────────────────────────────────────────────────────────
+enum AnnouncementPriority {
+  low
+  normal
+  high
+  urgent
+}
+
+model Announcement {
+  id          String               @id @default(uuid())
+  title       String
+  content     String
+  subject     String
+  priority    AnnouncementPriority @default(normal)
+  authorId    String
+  publishedAt DateTime             @default(now())
+  expiresAt   DateTime?
+
+  author User @relation(fields: [authorId], references: [id])
+
+  @@index([subject])
+}
+
+// ── Rendez-vous ─────────────────────────────────────────────────────────
+enum AppointmentStatus {
+  pending
+  confirmed
+  declined
+  cancelled
+  completed
+}
+
+model Appointment {
+  id        String            @id @default(uuid())
+  teacherId String
+  studentId String?
+  subject   String
+  topic     String?
+  startAt   DateTime
+  endAt     DateTime
+  status    AppointmentStatus @default(pending)
+  location  String?
+  notes     String?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  teacher User  @relation("TeacherAppointments", fields: [teacherId], references: [id])
+  student User? @relation("StudentAppointments", fields: [studentId], references: [id])
+
+  @@index([teacherId])
+  @@index([studentId])
+  @@index([startAt])
+}

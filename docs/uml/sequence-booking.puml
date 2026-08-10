@@ -1,0 +1,18 @@
+@startuml sequence
+
+title Diagramme de séquence — Réservation d'un rendez-vous
+
+actor Étudiant as S
+participant "App Flutter" as App
+participant "API Express" as API
+participant "PostgreSQL" as DB
+
+S -> App : Choisit un créneau\ndisponible + sujet
+App -> API : POST /api/appointments\nAuthorization: Bearer ...
+API -> API : authMiddleware\n→ charge req.user
+API -> DB : INSERT Appointment\n(teacherId, studentId, …)
+DB --> API : appointment créé
+API --> App : 201 Created { data: appointment }
+App -> S : Affiche confirmation + créneau
+
+@enduml

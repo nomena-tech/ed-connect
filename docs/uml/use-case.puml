@@ -1,0 +1,69 @@
+@startuml use-case
+
+title Diagramme de cas d'utilisation — EduConnect
+
+left to right direction
+
+actor "Étudiant" as S
+actor "Enseignant" as T
+actor "Administrateur" as A
+
+rectangle "EduConnect" {
+  usecase "S'authentifier" as UC1
+  usecase "Gérer son profil" as UC2
+
+  usecase "Poser une question" as UC3
+  usecase "Répondre à une question" as UC4
+  usecase "Accepter une réponse" as UC5
+  usecase "Rechercher / filtrer" as UC6
+
+  usecase "Envoyer un message" as UC7
+  usecase "Lire une conversation" as UC8
+
+  usecase "Partager un document" as UC9
+  usecase "Consulter un document" as UC10
+
+  usecase "Créer un créneau" as UC11
+  usecase "Réserver un créneau" as UC12
+  usecase "Confirmer / refuser" as UC13
+
+  usecase "Publier une annonce" as UC14
+  usecase "Consulter les annonces" as UC15
+
+  usecase "Recevoir notifications" as UC16
+}
+
+S --> UC1
+S --> UC2
+T --> UC1
+T --> UC2
+A --> UC1
+
+S --> UC3
+S --> UC5
+S --> UC6
+T --> UC4
+T --> UC6
+
+S --> UC7
+S --> UC8
+T --> UC7
+T --> UC8
+
+S --> UC9
+S --> UC10
+T --> UC9
+T --> UC10
+
+S --> UC12
+T --> UC11
+T --> UC13
+
+S --> UC15
+T --> UC14
+T --> UC15
+
+S --> UC16
+T --> UC16
+
+@enduml
