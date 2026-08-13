@@ -1,21 +1,12 @@
 'use strict';
 
 const prisma = require('../config/db');
-
-const PUBLIC_USER = {
-  id: true,
-  email: true,
-  firstName: true,
-  lastName: true,
-  role: true,
-  avatarUrl: true,
-  department: true,
-  bio: true,
-  createdAt: true,
-};
+const { PUBLIC_USER } = require('../serializers');
 
 async function list(req, res) {
-  const { status, from, to, teacherId, studentId } = req.query;
+  const { status, from, to, teacherId, studentId, page = 1, pageSize = 20 } = req.query;
+  const pageNum = Math.max(1, Number(page) || 1);
+  const size = Math.min(100, Math.max(1, Number(pageSize) || 20));
   const where = {
     ...(status && { status }),
     ...(teacherId && { teacherId }),
@@ -31,15 +22,20 @@ async function list(req, res) {
   if (req.user.role === 'student') {
     where.OR = [{ studentId: req.user.id }, { studentId: null }];
   }
-  const items = await prisma.appointment.findMany({
-    where,
-    include: {
-      teacher: { select: PUBLIC_USER },
-      student: { select: PUBLIC_USER },
-    },
-    orderBy: { startAt: 'asc' },
-  });
-  return res.json({ data: items });
+  const [items, total] = await Promise.all([
+    prisma.appointment.findMany({
+      where,
+      include: {
+        teacher: { select: PUBLIC_USER },
+        student: { select: PUBLIC_USER },
+      },
+      orderBy: { startAt: 'asc' },
+      take: size,
+      skip: (pageNum - 1) * size,
+    }),
+    prisma.appointment.count({ where }),
+  ]);
+  return res.json({ data: items, pagination: { page: pageNum, pageSize: size, total } });
 }
 
 async function getById(req, res) {
@@ -56,12 +52,41 @@ async function getById(req, res) {
 
 async function create(req, res) {
   const { teacherId, subject, topic, startAt, endAt, location, notes } = req.body;
+  const start = new Date(startAt);
+  const end = new Date(endAt);
+
+  // ── Validation des dates ─────────────────────────────────────
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return res.status(400).json({ message: 'Dates invalides.' });
+  }
+  if (end <= start) {
+    return res.status(400).json({ message: 'La fin doit être après le début.' });
+  }
+
+  // ── Vérification de conflit de créneau ─────────────────────
+  // Chevauchement : existing.start < new.end AND existing.end > new.start
+  const conflict = await prisma.appointment.findFirst({
+    where: {
+      teacherId,
+      status: { not: 'cancelled' },
+      startAt: { lt: end },
+      endAt: { gt: start },
+    },
+    select: { id: true, startAt: true, endAt: true },
+  });
+  if (conflict) {
+    return res.status(409).json({
+      message: 'Créneau déjà réservé pour cet enseignant.',
+      conflict: { id: conflict.id, startAt: conflict.startAt, endAt: conflict.endAt },
+    });
+  }
+
   const data = {
     teacherId,
     subject,
     topic,
-    startAt: new Date(startAt),
-    endAt: new Date(endAt),
+    startAt: start,
+    endAt: end,
     location,
     notes,
   };

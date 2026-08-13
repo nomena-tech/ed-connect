@@ -1,3 +1,5 @@
+import 'user.dart';
+
 /// Catégorie de document.
 enum DocumentCategory {
   course,

@@ -1,0 +1,8 @@
+# Firebase
+firebase-service-account.json
+serviceAccountKey.json
+
+# Test artifacts
+coverage/
+.nyc_output/
+junit.xml

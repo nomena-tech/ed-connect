@@ -1,21 +1,12 @@
 'use strict';
 
 const prisma = require('../config/db');
-
-const PUBLIC_USER = {
-  id: true,
-  email: true,
-  firstName: true,
-  lastName: true,
-  role: true,
-  avatarUrl: true,
-  department: true,
-  bio: true,
-  createdAt: true,
-};
+const { PUBLIC_USER } = require('../serializers');
 
 async function list(req, res) {
-  const { subject, priority, q } = req.query;
+  const { subject, priority, q, page = 1, pageSize = 20 } = req.query;
+  const pageNum = Math.max(1, Number(page) || 1);
+  const size = Math.min(100, Math.max(1, Number(pageSize) || 20));
   const where = {
     ...(subject && { subject }),
     ...(priority && { priority }),
@@ -25,12 +16,17 @@ async function list(req, res) {
       { expiresAt: { gt: new Date() } },
     ],
   };
-  const items = await prisma.announcement.findMany({
-    where,
-    include: { author: { select: PUBLIC_USER } },
-    orderBy: [{ priority: 'desc' }, { publishedAt: 'desc' }],
-  });
-  return res.json({ data: items });
+  const [items, total] = await Promise.all([
+    prisma.announcement.findMany({
+      where,
+      include: { author: { select: PUBLIC_USER } },
+      orderBy: [{ publishedAt: 'desc' }],
+      take: size,
+      skip: (pageNum - 1) * size,
+    }),
+    prisma.announcement.count({ where }),
+  ]);
+  return res.json({ data: items, pagination: { page: pageNum, pageSize: size, total } });
 }
 
 async function getById(req, res) {
@@ -59,9 +55,19 @@ async function create(req, res) {
 }
 
 async function update(req, res) {
+  // Whitelist des champs modifiables (sécurité)
+  const allowed = ['title', 'content', 'subject', 'priority', 'expiresAt'];
+  const data = {};
+  for (const key of allowed) {
+    if (req.body[key] !== undefined) {
+      data[key] = key === 'expiresAt' && req.body[key]
+        ? new Date(req.body[key])
+        : req.body[key];
+    }
+  }
   const item = await prisma.announcement.update({
     where: { id: req.params.id },
-    data: req.body,
+    data,
     include: { author: { select: PUBLIC_USER } },
   });
   return res.json({ data: item });

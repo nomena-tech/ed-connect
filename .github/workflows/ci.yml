@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  # ── Backend ─────────────────────────────────────────────────────
+  backend:
+    name: Backend (Node.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: educonnect
+          POSTGRES_PASSWORD: educonnect
+          POSTGRES_DB: educonnect_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Générer le client Prisma
+        run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://educonnect:educonnect@localhost:5432/educonnect_test
+
+      - name: Migrations
+        run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://educonnect:educonnect@localhost:5432/educonnect_test
+
+      - name: Tests
+        run: npm test
+        env:
+          DATABASE_URL: postgresql://educonnect:educonnect@localhost:5432/educonnect_test
+          JWT_SECRET: test-secret-key-for-ci-only
+          JWT_REFRESH_SECRET: test-refresh-secret-key-for-ci-only
+
+  # ── Frontend ────────────────────────────────────────────────────
+  frontend:
+    name: Frontend (Flutter)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.22.0
+          cache: true
+
+      - name: Installer les dépendances
+        working-directory: edu_connect_app
+        run: flutter pub get
+
+      - name: Analyse statique
+        working-directory: edu_connect_app
+        run: flutter analyze --no-fatal-infos
+
+      - name: Tests unitaires
+        working-directory: edu_connect_app
+        run: flutter test --no-pub --coverage
+
+      - name: Upload coverage
+        if: always()
+        uses: codecov/codecov-action@v4
+        with:
+          directory: edu_connect_app/coverage
+          flags: frontend
+          name: frontend-coverage

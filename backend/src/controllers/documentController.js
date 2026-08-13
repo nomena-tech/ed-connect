@@ -4,36 +4,32 @@ const path = require('path');
 const fs = require('fs/promises');
 const prisma = require('../config/db');
 const config = require('../config');
-
-const PUBLIC_USER = {
-  id: true,
-  email: true,
-  firstName: true,
-  lastName: true,
-  role: true,
-  avatarUrl: true,
-  department: true,
-  bio: true,
-  createdAt: true,
-};
+const { PUBLIC_USER } = require('../serializers');
 
 async function ensureUploadDir() {
   await fs.mkdir(config.upload.dir, { recursive: true });
 }
 
 async function list(req, res) {
-  const { subject, category, q } = req.query;
+  const { subject, category, q, page = 1, pageSize = 20 } = req.query;
+  const pageNum = Math.max(1, Number(page) || 1);
+  const size = Math.min(100, Math.max(1, Number(pageSize) || 20));
   const where = {
     ...(subject && { subject }),
     ...(category && { category }),
     ...(q && { title: { contains: q, mode: 'insensitive' } }),
   };
-  const items = await prisma.sharedDocument.findMany({
-    where,
-    include: { uploader: { select: PUBLIC_USER } },
-    orderBy: { uploadedAt: 'desc' },
-  });
-  return res.json({ data: items });
+  const [items, total] = await Promise.all([
+    prisma.sharedDocument.findMany({
+      where,
+      include: { uploader: { select: PUBLIC_USER } },
+      orderBy: { uploadedAt: 'desc' },
+      take: size,
+      skip: (pageNum - 1) * size,
+    }),
+    prisma.sharedDocument.count({ where }),
+  ]);
+  return res.json({ data: items, pagination: { page: pageNum, pageSize: size, total } });
 }
 
 async function getById(req, res) {

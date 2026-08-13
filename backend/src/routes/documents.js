@@ -6,7 +6,7 @@ const path = require('path');
 const { v4: uuid } = require('uuid');
 
 const config = require('../config');
-const { authMiddleware } = require('../middlewares/auth');
+const { authMiddleware, requireRole } = require('../middlewares/auth');
 const c = require('../controllers/documentController');
 
 const router = Router();
@@ -34,7 +34,14 @@ const upload = multer({
 
 router.get('/', authMiddleware, c.list);
 router.get('/:id', authMiddleware, c.getById);
-router.post('/', authMiddleware, upload.single('file'), c.upload);
+// 🔒 Upload réservé aux enseignants et admins
+router.post(
+  '/',
+  authMiddleware,
+  requireRole('teacher', 'admin'),
+  upload.single('file'),
+  c.upload,
+);
 router.delete('/:id', authMiddleware, c.remove);
 
 module.exports = router;

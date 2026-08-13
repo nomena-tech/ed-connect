@@ -1,18 +1,7 @@
 'use strict';
 
 const prisma = require('../config/db');
-
-const PUBLIC_USER = {
-  id: true,
-  email: true,
-  firstName: true,
-  lastName: true,
-  role: true,
-  avatarUrl: true,
-  department: true,
-  bio: true,
-  createdAt: true,
-};
+const { PUBLIC_USER } = require('../serializers');
 
 async function list(req, res) {
   const conversations = await prisma.conversation.findMany({

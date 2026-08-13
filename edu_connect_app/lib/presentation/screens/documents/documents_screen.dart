@@ -5,6 +5,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/document.dart';
+import '../../../domain/repositories/document_repository.dart';
 import '../../providers/document_provider.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/search_filter.dart';

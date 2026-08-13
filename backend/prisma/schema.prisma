@@ -18,29 +18,29 @@ enum Role {
 }
 
 model User {
-  id          String   @id @default(uuid())
-  email       String   @unique
-  password    String // hashé bcrypt
-  firstName   String
-  lastName    String
-  role        Role     @default(student)
-  avatarUrl   String?
-  department  String?
-  bio         String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id         String   @id @default(uuid())
+  email      String   @unique
+  password   String // hashé bcrypt
+  firstName  String
+  lastName   String
+  role       Role     @default(student)
+  avatarUrl  String?
+  department String?
+  bio        String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   // Relations
-  questionsAsked    Question[]    @relation("QuestionAuthor")
-  questionsTargeted Question[]    @relation("QuestionTeacher")
+  questionsAsked    Question[]       @relation("QuestionAuthor")
+  questionsTargeted Question[]       @relation("QuestionTeacher")
   answers           Answer[]
   announcements     Announcement[]
   documents         SharedDocument[]
-  slotsTaught       Appointment[] @relation("TeacherAppointments")
-  slotsBooked       Appointment[] @relation("StudentAppointments")
+  slotsTaught       Appointment[]    @relation("TeacherAppointments")
+  slotsBooked       Appointment[]    @relation("StudentAppointments")
   messagesSent      Message[]
-  conversationsA    Conversation[] @relation("UserA")
-  conversationsB    Conversation[] @relation("UserB")
+  conversationsA    Conversation[]   @relation("UserA")
+  conversationsB    Conversation[]   @relation("UserB")
 
   @@index([role])
 }
@@ -70,6 +70,9 @@ model Question {
 
   @@index([subject])
   @@index([status])
+  @@index([subject, status])
+  @@index([authorId])
+  @@index([createdAt])
 }
 
 // ── Réponses ────────────────────────────────────────────────────────────
@@ -85,15 +88,16 @@ model Answer {
   author   User     @relation(fields: [authorId], references: [id])
 
   @@index([questionId])
+  @@index([questionId, accepted])
 }
 
 // ── Messages (1-à-1) ────────────────────────────────────────────────────
 model Conversation {
-  id         String   @id @default(uuid())
-  userAId    String
-  userBId    String
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id        String   @id @default(uuid())
+  userAId   String
+  userBId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   userA    User      @relation("UserA", fields: [userAId], references: [id])
   userB    User      @relation("UserB", fields: [userBId], references: [id])
@@ -114,6 +118,8 @@ model Message {
   sender       User         @relation(fields: [senderId], references: [id])
 
   @@index([conversationId])
+  @@index([conversationId, read])
+  @@index([senderId, read])
 }
 
 // ── Documents ───────────────────────────────────────────────────────────
@@ -195,4 +201,6 @@ model Appointment {
   @@index([teacherId])
   @@index([studentId])
   @@index([startAt])
+  @@index([teacherId, startAt])
+  @@index([status])
 }

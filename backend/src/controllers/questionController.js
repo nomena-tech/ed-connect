@@ -1,49 +1,7 @@
 'use strict';
 
 const prisma = require('../config/db');
-
-const QUESTION_INCLUDE = {
-  author: {
-    select: {
-      id: true,
-      firstName: true,
-      lastName: true,
-      role: true,
-      avatarUrl: true,
-      department: true,
-      createdAt: true,
-      email: true,
-    },
-  },
-  teacher: {
-    select: {
-      id: true,
-      firstName: true,
-      lastName: true,
-      role: true,
-      avatarUrl: true,
-      department: true,
-      createdAt: true,
-      email: true,
-    },
-  },
-  answers: {
-    include: {
-      author: {
-        select: {
-          id: true,
-          firstName: true,
-          lastName: true,
-          role: true,
-          avatarUrl: true,
-          department: true,
-          createdAt: true,
-          email: true,
-        },
-      },
-    },
-  },
-};
+const { QUESTION_INCLUDE } = require('../serializers');
 
 async function list(req, res) {
   const { subject, status, q, authorId, teacherId, page = 1 } = req.query;
@@ -88,9 +46,17 @@ async function create(req, res) {
 }
 
 async function update(req, res) {
+  // Whitelist des champs modifiables (sécurité)
+  const allowed = ['title', 'content', 'subject', 'status', 'teacherId'];
+  const data = {};
+  for (const key of allowed) {
+    if (req.body[key] !== undefined) {
+      data[key] = req.body[key];
+    }
+  }
   const item = await prisma.question.update({
     where: { id: req.params.id },
-    data: req.body,
+    data,
     include: QUESTION_INCLUDE,
   });
   return res.json({ data: item });

@@ -35,6 +35,26 @@ app.use(
   }),
 );
 
+// Limite stricte sur les routes d'auth (anti brute-force)
+app.use(
+  '/api/auth/login',
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10, // 10 tentatives / 15 min par IP
+    standardHeaders: true,
+    legacyHeaders: false,
+  }),
+);
+app.use(
+  '/api/auth/register',
+  rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 5, // 5 inscriptions / heure par IP
+    standardHeaders: true,
+    legacyHeaders: false,
+  }),
+);
+
 // Servir les fichiers uploadés
 app.use('/uploads', express.static(path.resolve(config.upload.dir)));
 

@@ -1,3 +1,5 @@
+import 'user.dart';
+
 /// Annonce publiée (par un enseignant) à destination des étudiants.
 class Announcement {
   final String id;

@@ -2,15 +2,26 @@
 
 require('dotenv').config();
 
+// ── Garde-fou sécurité : refuse de démarrer avec les secrets par défaut en prod ──
+function requireSecret(name, fallback) {
+  const value = process.env[name] || fallback;
+  if (process.env.NODE_ENV === 'production' && (!value || value === fallback)) {
+    throw new Error(
+      `❌ ${name} doit être défini en production (variable d'environnement requise).`,
+    );
+  }
+  return value || fallback;
+}
+
 const config = {
   port: Number(process.env.PORT) || 4000,
   env: process.env.NODE_ENV || 'development',
   databaseUrl: process.env.DATABASE_URL,
 
   jwt: {
-    secret: process.env.JWT_SECRET || 'dev-secret',
+    secret: requireSecret('JWT_SECRET', 'dev-secret'),
     expiresIn: process.env.JWT_EXPIRES_IN || '1h',
-    refreshSecret: process.env.JWT_REFRESH_SECRET || 'dev-refresh-secret',
+    refreshSecret: requireSecret('JWT_REFRESH_SECRET', 'dev-refresh-secret'),
     refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   },
 

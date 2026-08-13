@@ -74,7 +74,7 @@ class AppTheme {
         titleTextStyle: AppTypography.headlineSmall.copyWith(
           color: colorScheme.onSurface,
         ),
-        systemOverlayStyle: const null,
+        systemOverlayStyle: null,
       ),
       cardTheme: CardThemeData(
         elevation: 0,

@@ -2,23 +2,12 @@
 
 const bcrypt = require('bcrypt');
 const prisma = require('../config/db');
+const { PUBLIC_USER, stripPassword } = require('../serializers');
 const {
   signAccessToken,
   signRefreshToken,
   verifyRefreshToken,
 } = require('../services/tokens');
-
-const PUBLIC_USER = {
-  id: true,
-  email: true,
-  firstName: true,
-  lastName: true,
-  role: true,
-  avatarUrl: true,
-  department: true,
-  bio: true,
-  createdAt: true,
-};
 
 function tokensForUser(user) {
   return {
@@ -51,8 +40,7 @@ async function login(req, res) {
   if (!ok) {
     return res.status(401).json({ message: 'Identifiants invalides.' });
   }
-  const safe = { ...user };
-  delete safe.password;
+  const safe = stripPassword(user);
   return res.json({ data: { ...tokensForUser(safe), user: safe } });
 }
 

@@ -1,3 +1,5 @@
+import 'user.dart';
+
 /// Statut d'un rendez-vous.
 enum AppointmentStatus {
   pending,

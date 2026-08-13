@@ -3,10 +3,14 @@
 > Application mobile de mise en relation étudiants–enseignants.
 > Flutter (frontend) + Node.js / Express / Prisma / PostgreSQL (backend).
 
+[![CI](https://github.com/educonnect/edu_connect/actions/workflows/ci.yml/badge.svg)](https://github.com/educonnect/edu_connect/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/educonnect/edu_connect/branch/main/graph/badge.svg)](https://codecov.io/gh/educonnect/edu_connect)
 ![Status](https://img.shields.io/badge/status-MVP-blue)
 ![Flutter](https://img.shields.io/badge/Flutter-3.22+-02569B?logo=flutter)
 ![Node](https://img.shields.io/badge/Node-18+-339933?logo=node.js)
 ![Postgres](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql)
+![License](https://img.shields.io/github/license/educonnect/edu_connect)
+![Last commit](https://img.shields.io/github/last-commit/educonnect/edu_connect)
 
 ## Fonctionnalités
 
@@ -117,6 +121,35 @@ JWT_REFRESH_SECRET="autre-secret-fort"
 - `docs/uml/use-case.puml` — cas d'utilisation (rendu sur plantuml.com).
 - `docs/uml/class.puml` — modèle de classes du domaine.
 - `docs/uml/sequence-booking.puml` — séquence "réservation d'un RDV".
+
+## 📚 Documentation complémentaire
+
+- [Guide utilisateur](docs/USER_GUIDE.md) — manuel complet pour les étudiants et enseignants
+- [Architecture technique](docs/architecture.md) — détails backend/frontend
+- [Configuration FCM](docs/FCM_SETUP.md) — activer les notifications push
+- [Captures d'écran](docs/SCREENSHOTS.md) — comment générer les screenshots
+- [Scénario vidéo](docs/VIDEO_DEMO.md) — storyboard pour la démo
+
+## 🐳 Lancement rapide avec Docker
+
+```bash
+# À la racine du projet
+docker-compose up -d
+# Backend sur http://localhost:4000
+# Postgres sur localhost:5432
+```
+
+## 🧪 Tests & CI
+
+```bash
+# Backend
+cd backend && npm test
+
+# Frontend
+cd edu_connect_app && flutter test
+```
+
+CI configuré via GitHub Actions (`.github/workflows/ci.yml`) : lint + tests à chaque PR.
 
 ## Licence
 

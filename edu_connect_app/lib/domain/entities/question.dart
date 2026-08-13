@@ -1,3 +1,5 @@
+import 'user.dart';
+
 /// Statut d'une question.
 enum QuestionStatus {
   open,

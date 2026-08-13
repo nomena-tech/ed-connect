@@ -1,3 +1,5 @@
+import 'user.dart';
+
 /// Conversation entre deux utilisateurs (1 étudiant + 1 enseignant).
 class Conversation {
   final String id;

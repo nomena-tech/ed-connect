@@ -2,6 +2,7 @@
 
 const { verifyAccessToken } = require('../services/tokens');
 const prisma = require('../config/db');
+const { PUBLIC_USER } = require('../serializers');
 
 /**
  * Middleware d'authentification : vérifie le JWT et hydrate req.user.
@@ -19,17 +20,7 @@ async function authMiddleware(req, res, next) {
     const payload = verifyAccessToken(token);
     const user = await prisma.user.findUnique({
       where: { id: payload.sub },
-      select: {
-        id: true,
-        email: true,
-        firstName: true,
-        lastName: true,
-        role: true,
-        avatarUrl: true,
-        department: true,
-        bio: true,
-        createdAt: true,
-      },
+      select: PUBLIC_USER,
     });
     if (!user) {
       return res.status(401).json({ message: 'Utilisateur introuvable.' });
